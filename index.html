@@ -1,0 +1,2657 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carmela Bofu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;1,400&family=DM+Sans:ital,wght@0,900;1,900&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --rose: #b85060;
+      --footer-rose: #a85060;
+      --black: #111111;
+      --size-base: clamp(3.5rem, 9vw, 7.5rem);
+      --size-big:  clamp(5rem, 13vw, 11rem);
+    }
+
+    body { background: #fff; color: var(--black); min-height: 100vh; overflow: hidden; }
+
+    /* ════ FIXED HEADER ════ */
+    #site-header {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 200; display: none;
+      justify-content: space-between; align-items: center;
+      padding: 1.1rem 1.8rem 0;
+      background: transparent; pointer-events: all;
+    }
+    .logo-link {
+      display: inline-flex; align-items: baseline;
+      text-decoration: none; cursor: pointer;
+    }
+    .logo-carmela {
+      font-size: clamp(0.85rem, 2vw, 1.1rem);
+      display: inline-flex; align-items: baseline;
+    }
+    .logo-carmela .s { font-family: 'EB Garamond', Georgia, serif; font-style: italic; font-weight: 400; color: var(--black); font-size: inherit; }
+    .logo-carmela .n { font-family: 'DM Sans', sans-serif; font-weight: 900; color: var(--black); font-size: inherit; }
+    .logo-bofu {
+      font-family: 'EB Garamond', Georgia, serif; font-style: italic; font-weight: 400;
+      font-size: clamp(0.85rem, 2vw, 1.1rem); color: var(--rose); margin-left: 0.15em;
+    }
+    .menu-btn {
+      font-family: 'DM Sans', sans-serif; font-weight: 900;
+      font-size: 1rem; color: var(--black); cursor: pointer;
+      background: none; border: none; padding: 0; user-select: none;
+    }
+    .menu-btn em {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic; font-size: 1.12em; font-weight: 400;
+    }
+
+    /* ════ FIXED BOTTOM BAR (solo servicios) ════ */
+    #fixed-bottom {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      z-index: 200; display: none;
+      justify-content: space-between; align-items: center;
+      padding: 0.7rem clamp(1rem,3vw,2.5rem) clamp(0.8rem,2vw,1rem);
+      background: transparent; pointer-events: all;
+    }
+    #fixed-bottom span {
+      font-family: 'DM Sans', sans-serif; font-weight: 900;
+      font-size: clamp(0.55rem,1.1vw,0.72rem);
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--black); opacity: 0.5; cursor: pointer;
+    }
+    #fixed-bottom span:last-child { opacity: 0.75; }
+
+    /* ════ LOADER ════ */
+    #screen-loader {
+      position: fixed; inset: 0; background: #fff;
+      display: flex; flex-direction: column; z-index: 100;
+      transition: opacity 0.7s ease;
+    }
+    #screen-loader.fade-out { opacity: 0; pointer-events: none; }
+    .lang-bar { padding: 1.1rem 1.5rem 0; line-height: 1.5; }
+    .lang-item {
+      font-family: 'DM Sans', sans-serif; font-weight: 900;
+      font-size: 0.95rem; color: var(--black);
+      cursor: pointer; display: block; user-select: none;
+    }
+    .lang-item em {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic; font-size: 1.1em; font-weight: 400;
+    }
+    .lang-item.inactive { opacity: 0.3; }
+    .loader-stage { flex: 1; display: flex; align-items: center; justify-content: center; }
+    .loading-label {
+      font-family: 'DM Sans', sans-serif; font-weight: 900;
+      font-size: clamp(2rem, 5.5vw, 3.6rem);
+      color: var(--black); white-space: nowrap; user-select: none;
+    }
+
+    /* ════ PAGE PANELS ════ */
+    .page {
+      position: fixed; inset: 0; background: #fff;
+      display: flex; flex-direction: column;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.55s ease;
+      overflow-y: auto; z-index: 10;
+    }
+    .page.visible { opacity: 1; pointer-events: all; }
+
+    /* ════ MAIN PAGE ════ */
+    .main-video-section {
+      width: 100%; height: 100vh;
+      flex-shrink: 0; overflow: hidden;
+      position: relative;
+    }
+    .main-video-section video {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+
+    .main-brand-section {
+      width: 100%; height: 100vh;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      flex-wrap: wrap; gap: 0.1em;
+      padding: 0 1rem;
+      position: relative;
+      transition: background-color 1.5s ease;
+      background-color: #ffffff;
+    }
+    /* Blur overlay for depth */
+    .main-brand-section::before {
+      content: '';
+      position: absolute; inset: 0;
+      backdrop-filter: blur(0px);
+      transition: backdrop-filter 1.5s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .main-brand-section > * { position: relative; z-index: 1; }
+
+    .brand-carmela {
+      font-size: clamp(4rem,13vw,10rem);
+      display: inline-flex; align-items: baseline; line-height: 0.88;
+    }
+    .brand-carmela .s { font-family: 'EB Garamond', Georgia, serif; font-style: italic; font-weight: 400; color: var(--black); }
+    .brand-carmela .n { font-family: 'DM Sans', sans-serif; font-weight: 900; color: var(--black); }
+    .brand-bofu {
+      font-family: 'EB Garamond', Georgia, serif; font-style: italic; font-weight: 400;
+      font-size: clamp(4rem,13vw,10rem); color: var(--rose);
+      margin-left: 0.25em; line-height: 0.88;
+    }
+
+    /* Typewriter cursor */
+    .brand-cursor {
+      display: inline-block;
+      width: 3px; height: 0.8em;
+      background: var(--black);
+      margin-left: 2px;
+      animation: blink 0.7s step-end infinite;
+      vertical-align: baseline;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* ════ MAIN MENU ════ */
+    .menu-section {
+      flex-shrink: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: clamp(3rem,7vw,6rem) 0;
+      min-height: 100vh; position: relative;
+    }
+    .nav-items { list-style: none; display: flex; flex-direction: column; align-items: center; gap: 0; }
+    .nav-row {
+      display: flex; align-items: baseline; justify-content: center;
+      position: relative; height: calc(var(--size-big) * 0.95);
+      overflow: visible; width: 100%;
+    }
+    .nav-row-inner {
+      position: relative; display: inline-flex; align-items: baseline; justify-content: center;
+    }
+    .nav-aside {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic; font-weight: 400;
+      font-size: clamp(1rem, 2.2vw, 1.5rem);
+      color: var(--black); opacity: 0.75;
+      position: absolute; right: calc(100% + 0.5rem);
+      bottom: 0.18em; white-space: nowrap; pointer-events: none;
+    }
+    .nav-aside-right {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic; font-weight: 400;
+      font-size: clamp(1rem, 2.2vw, 1.5rem);
+      color: var(--black); opacity: 0.75;
+      position: absolute; left: calc(100% + 0.5rem);
+      bottom: 0.18em; white-space: nowrap; pointer-events: none;
+    }
+    .nav-link {
+      font-family: 'DM Sans', sans-serif; font-weight: 900;
+      font-size: var(--size-base); line-height: 0.92;
+      color: var(--black); text-decoration: none;
+      cursor: pointer; display: block; white-space: nowrap; user-select: none;
+      transform: scale(1); opacity: 1;
+      transition: transform 0.22s cubic-bezier(.22,.68,0,1.15), opacity 0.22s ease;
+      transform-origin: center center; will-change: transform, opacity;
+    }
+    .nav-asterisk {
+      font-family: 'DM Sans', sans-serif; font-weight: 900;
+      font-size: var(--size-base); line-height: 0.92;
+      display: flex; align-items: center; gap: 0.1em; white-space: nowrap;
+    }
+    .nav-asterisk img { height: clamp(1.8rem, 4vw, 3.5rem); width: auto; }
+    .nav-items.has-hover .nav-link { transform: scale(0.6); opacity: 0.25; }
+    .nav-items.has-hover .nav-row:hover .nav-link { transform: scale(1.38); opacity: 1; }
+    /* Hide asides when hovering so they don't overlap */
+    .nav-items.has-hover .nav-aside,
+    .nav-items.has-hover .nav-aside-right { opacity: 0; transition: opacity 0.2s ease; }
+    .nav-bottom-label {
+      position: absolute; bottom: clamp(1rem,2.5vw,2rem); right: clamp(1.5rem,4vw,4rem);
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic; font-size: clamp(0.8rem,1.6vw,1.1rem); opacity: 0.6;
+    }
+
+    /* ════ SERVICIOS PAGE - section label ════ */
+    .section-label {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic; font-weight: 400;
+      font-size: clamp(1rem, 2.5vw, 1.6rem);
+      color: var(--black); display: block; margin-top: 0.1rem;
+      text-align: right; padding-right: clamp(1rem,2vw,2rem);
+      flex-shrink: 0;
+    }
+
+    /* ════ UNIVERSAL SERVICE SECTION LAYOUT ════ */
+    .srv-block {
+      flex-shrink: 0; min-height: 100vh;
+      display: flex; flex-direction: row;
+      align-items: center;
+      padding: clamp(4rem,8vw,7rem) clamp(2rem,4vw,4rem) clamp(2rem,4vw,4rem);
+      gap: 0;
+    }
+    .srv-block.reveal {
+      opacity: 0; transform: translateY(50px);
+      transition: opacity 1.1s ease, transform 1.1s ease;
+    }
+    .srv-block.reveal.in-view { opacity: 1; transform: translateY(0); }
+
+    .sb-labels {
+      width: clamp(10rem, 18vw, 20rem); flex-shrink: 0;
+      display: flex; flex-direction: column;
+      align-items: flex-start; gap: 0.05em;
+      padding-left: clamp(0.5rem, 2vw, 2rem);
+    }
+    .sb-labels span {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic; font-weight: 400;
+      font-size: clamp(1.1rem, 2vw, 1.6rem);
+      color: var(--black); opacity: 0.8;
+      display: block; white-space: nowrap;
+    }
+    .sb-content {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .sb-headline {
+      font-family: 'DM Sans', sans-serif; font-weight: 900;
+      font-size: clamp(3.5rem, 10vw, 9rem); line-height: 1.0;
+      color: var(--black); text-align: center; user-select: none;
+      margin-bottom: 0.1em;
+    }
+    .sb-asterisk {
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'DM Sans', sans-serif; font-weight: 900;
+      font-size: clamp(4rem, 12vw, 11rem); line-height: 1;
+      gap: 0.05em; width: 100%;
+    }
+    .sb-img-wrap {
+      width: clamp(12rem, 24vw, 22rem); height: clamp(12rem, 24vw, 22rem);
+      overflow: hidden; position: relative;
+    }
+    .sb-img-wrap img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; opacity: 0; transition: opacity 0.6s ease;
+    }
+    .sb-img-wrap img.active { opacity: 1; }
+
+    /* ════ FOOTER ════ */
+    .footer-bridge {
+      flex-shrink: 0; height: 60vh;
+      background: linear-gradient(to bottom, #ffffff 0%, var(--footer-rose) 100%);
+      pointer-events: none;
+    }
+    .site-footer {
+      flex-shrink: 0; background: var(--footer-rose);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(2rem,5vw,4rem) clamp(1.5rem,4vw,3rem) clamp(1rem,3vw,2rem);
+      position: relative; overflow: hidden;
+    }
+    .footer-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      flex-wrap: wrap; gap: 1.5rem;
+      opacity: 0; transform: translateY(20px);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+    .footer-top.in-view { opacity: 1; transform: translateY(0); }
+    .footer-top-left { display: flex; flex-direction: column; gap: 0.3rem; }
+    .footer-top-right { display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; }
+    .footer-link {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic; font-weight: 400;
+      font-size: clamp(1.2rem, 2.8vw, 2rem);
+      color: rgba(255,255,255,0.9); cursor: pointer;
+      text-decoration: none; display: block;
+    }
+    .footer-link:hover { color: #fff; }
+    .footer-quote {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic; font-weight: 400;
+      font-size: clamp(1.3rem, 3vw, 2.5rem);
+      color: rgba(255,255,255,0.9); text-align: right; line-height: 1.4;
+    }
+    .footer-quote strong { font-style: normal; font-weight: 700; }
+    .footer-quote em { font-style: italic; font-weight: 700; }
+    .footer-brand {
+      display: flex; align-items: baseline;
+      line-height: 0.85; flex-wrap: wrap;
+      margin-top: 2rem;
+      opacity: 0; filter: blur(28px); transform: translateY(40px);
+      transition: opacity 1.2s ease 0.2s, filter 1.2s ease 0.2s, transform 1.2s ease 0.2s;
+    }
+    .footer-brand.in-view { opacity: 1; filter: blur(0px); transform: translateY(0); }
+    .footer-brand-carmela {
+      font-size: clamp(5rem,17vw,15rem);
+      display: inline-flex; align-items: baseline;
+    }
+    .footer-brand-carmela .s { font-family: 'EB Garamond', Georgia, serif; font-style: italic; font-weight: 400; color: #fff; }
+    .footer-brand-carmela .n { font-family: 'DM Sans', sans-serif; font-weight: 900; color: #fff; }
+    .footer-brand-bofu {
+      font-family: 'EB Garamond', Georgia, serif; font-style: italic; font-weight: 400;
+      font-size: clamp(5rem,17vw,15rem); color: #fff; margin-left: 0.2em;
+    }
+
+    /* ════ PLACEHOLDER PAGES ════ */
+    .placeholder-center {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      margin-top: 3rem;
+    }
+    .placeholder-center p {
+      font-family: 'DM Sans', sans-serif; font-weight: 900;
+      font-size: clamp(2rem,6vw,5rem);
+    }
+
+    /* Brand text color states */
+    .main-brand-section.bg-white .brand-carmela .s,
+    .main-brand-section.bg-white .brand-carmela .n { color: #111111; }
+    .main-brand-section.bg-white .brand-bofu { color: var(--rose); }
+
+    .main-brand-section.bg-black { background-color: #111111 !important; }
+    .main-brand-section.bg-black .brand-carmela .s,
+    .main-brand-section.bg-black .brand-carmela .n { color: #ffffff; }
+    .main-brand-section.bg-black .brand-bofu { color: #c87080; }
+
+    .main-brand-section.bg-rose { background-color: var(--footer-rose) !important; }
+    .main-brand-section.bg-rose .brand-carmela .s,
+    .main-brand-section.bg-rose .brand-carmela .n { color: #ffffff; }
+    .main-brand-section.bg-rose .brand-bofu { color: #ffffff; }
+
+    .brand-carmela .s,
+    .brand-carmela .n,
+    .brand-bofu {
+      transition: color 1.5s ease;
+    }
+
+    .fade-overlay-bottom {
+      bottom: 0;
+      background: linear-gradient(to bottom, transparent, #fff);
+    }
+    .fade-overlay-top {
+      top: 0;
+      background: linear-gradient(to top, transparent, #fff);
+    }
+
+    /* ── Smooth opacity fade on scroll ── */
+    .main-video-section { transition: opacity 0.6s ease; }
+    .main-brand-section { transition: opacity 0.6s ease; }
+
+    /* ════ TRABAJOS PAGE ════ */
+    .trabajos-layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: clamp(4rem,8vw,7rem) clamp(1rem,3vw,3rem) clamp(2rem,4vw,4rem);
+      gap: clamp(1rem,3vw,3rem);
+      min-height: 100vh;
+    }
+
+    .trabajos-cube-col {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sphere-scene {
+      width: clamp(260px, 40vw, 520px);
+      height: clamp(260px, 40vw, 520px);
+      perspective: 1000px;
+      cursor: grab;
+      position: relative;
+    }
+    .sphere-scene:active { cursor: grabbing; }
+
+    .sphere-ring {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+    }
+
+    .sphere-item {
+      position: absolute;
+      width: clamp(70px, 10vw, 130px);
+      height: clamp(70px, 10vw, 130px);
+      overflow: hidden;
+      border: none;
+      box-sizing: border-box;
+      top: 50%; left: 50%;
+      margin-top: calc(clamp(70px,10vw,130px) / -2);
+      margin-left: calc(clamp(70px,10vw,130px) / -2);
+      transition: border-color 0.3s, transform 0.3s;
+      cursor: pointer;
+    }
+
+    .sphere-item img {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+    }
+
+    /* Project image overlay */
+    .project-overlay {
+      position: fixed; inset: 0;
+      background: rgba(255,255,255,0.96);
+      z-index: 500;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    .project-overlay.visible { opacity: 1; pointer-events: all; }
+    .project-overlay img {
+      max-width: 80vw; max-height: 80vh;
+      object-fit: contain;
+      transform: scale(0.85);
+      transition: transform 0.4s ease;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    }
+    .project-overlay.visible img { transform: scale(1); }
+    .project-overlay-close {
+      position: absolute; top: 2rem; right: 2rem;
+      font-family: 'DM Sans', sans-serif; font-weight: 900;
+      font-size: 0.8rem; letter-spacing: 0.15em;
+      cursor: pointer; color: var(--black); opacity: 0.5;
+    }
+    .project-overlay-close:hover { opacity: 1; }
+    .project-overlay-name {
+      position: absolute; bottom: 2.5rem; left: 50%;
+      transform: translateX(-50%);
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic; font-size: clamp(1.2rem,3vw,2rem);
+      color: var(--black); white-space: nowrap;
+    }
+
+    .trabajos-list-col {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      overflow-y: auto;
+      max-height: 80vh;
+    }
+
+    .trabajos-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .trabajos-list li a {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.2rem, 2.5vw, 2rem);
+      color: var(--black);
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+      transition: opacity 0.2s ease, letter-spacing 0.2s ease;
+      line-height: 1.35;
+    }
+
+    .trabajos-list:hover li a { opacity: 0.3; }
+    .trabajos-list li:hover a {
+      opacity: 1 !important;
+      letter-spacing: 0.04em;
+    }
+
+    /* ════ CLIENTES PAGE ════ */
+    .clientes-layout {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(3rem,6vw,5rem) clamp(2rem,5vw,5rem);
+      min-height: 100vh;
+      position: relative;
+    }
+
+    .clientes-view-toggle {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: clamp(3rem,8vw,7rem);
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(0.85rem,1.5vw,1.1rem);
+      color: var(--black);
+    }
+    .clientes-view-toggle span { opacity: 0.4; }
+    .clientes-view-toggle a {
+      color: var(--black);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .clientes-view-toggle a.active {
+      opacity: 1;
+      text-decoration: underline;
+    }
+    .clientes-view-toggle a:not(.active) { opacity: 0.4; text-decoration: none; }
+
+    /* List view */
+    .clientes-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .cliente-item {
+      display: flex;
+      align-items: baseline;
+      gap: 0.8em;
+      padding: 0.6em 0;
+      border-bottom: 1px solid rgba(17,17,17,0.08);
+      cursor: pointer;
+      position: relative;
+    }
+    .cliente-item:first-child { border-top: 1px solid rgba(17,17,17,0.08); }
+
+    .cliente-name {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 900;
+      font-size: clamp(1.5rem,4vw,3rem);
+      color: var(--black);
+      transition: opacity 0.2s;
+      line-height: 1;
+    }
+
+    .cliente-type {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(0.8rem,1.5vw,1.1rem);
+      color: var(--black);
+      opacity: 0.5;
+    }
+
+    /* Hover image strip bottom right */
+    .clientes-preview {
+      position: fixed;
+      bottom: clamp(1.5rem,4vw,3rem);
+      right: clamp(1.5rem,4vw,3rem);
+      display: flex;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .clientes-preview-img {
+      width: clamp(100px,14vw,200px);
+      height: clamp(70px,10vw,140px);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .clientes-preview-img.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .clientes-preview-img img {
+      width: 100%; height: 100%; object-fit: contain; display: block;
+      background: #f5f5f5;
+    }
+
+    /* Dim others on hover */
+    .clientes-list:hover .cliente-item { opacity: 0.3; }
+    .clientes-list:hover .cliente-item:hover { opacity: 1; }
+
+    /* Grid view */
+    .clientes-grid {
+      display: none;
+      grid-template-columns: repeat(auto-fill, minmax(clamp(180px,22vw,280px), 1fr));
+      gap: clamp(1rem,2vw,2rem);
+    }
+    .clientes-grid.active { display: grid; }
+    .clientes-list.hidden { display: none; }
+
+    .cliente-grid-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      cursor: pointer;
+    }
+    .cliente-grid-img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      overflow: hidden;
+      background: #f5f5f5;
+    }
+    .cliente-grid-img img {
+      width: 100%; height: 100%; object-fit: contain;
+    }
+    .cliente-grid-name {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 900;
+      font-size: clamp(0.9rem,1.8vw,1.3rem);
+      color: var(--black);
+    }
+    .cliente-grid-type {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(0.75rem,1.3vw,1rem);
+      color: var(--black); opacity: 0.5;
+    }
+
+    /* ════ ABOUT ME PAGE ════ */
+    .aboutme-layout {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: clamp(4rem,8vw,7rem) clamp(2rem,5vw,5rem) clamp(2rem,4vw,4rem);
+      position: relative;
+    }
+
+    .aboutme-headline {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 900;
+      font-size: clamp(4rem, 12vw, 10rem);
+      line-height: 0.9;
+      color: var(--black);
+      text-align: center;
+      position: relative;
+      user-select: none;
+    }
+
+    /* quién soy label */
+    .aboutme-quien {
+      position: absolute;
+      left: clamp(1rem, 3vw, 3rem);
+      top: 28%;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(0.9rem, 2vw, 1.4rem);
+      color: var(--black); opacity: 0.7;
+    }
+
+    /* reach me label */
+    .aboutme-reach {
+      position: absolute;
+      left: clamp(1rem, 3vw, 3rem);
+      bottom: clamp(2rem, 5vw, 4rem);
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(0.9rem, 2vw, 1.4rem);
+      color: var(--black); opacity: 0.7;
+    }
+
+    /* @carmelabofu label */
+    .aboutme-ig {
+      position: absolute;
+      right: clamp(1rem, 3vw, 3rem);
+      top: 52%;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(0.9rem, 2vw, 1.4rem);
+      color: var(--black); opacity: 0.7;
+      cursor: pointer;
+    }
+    .aboutme-ig:hover { opacity: 1; }
+
+    /* Asterisk row */
+    .aboutme-asterisk {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 900;
+      font-size: clamp(3.5rem, 10vw, 8rem);
+      line-height: 1;
+      color: var(--rose);
+      gap: 0.05em;
+      margin-top: 0.05em;
+    }
+
+    .aboutme-img-wrap {
+      width: clamp(8rem, 16vw, 15rem);
+      height: clamp(8rem, 16vw, 15rem);
+      overflow: hidden;
+      position: relative;
+    }
+    .aboutme-img-wrap img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+    .aboutme-img-wrap img.active { opacity: 1; }
+
+    /* ════ ABOUT ME SCROLL SECTIONS ════ */
+    .aboutme-scroll-section {
+      flex-shrink: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(4rem,8vw,7rem) clamp(3rem,8vw,8rem);
+      opacity: 0; transform: translateY(50px);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+    .aboutme-scroll-section.in-view { opacity: 1; transform: translateY(0); }
+
+    /* Section label */
+    .ab-label {
+      font-family: 'DM Sans', sans-serif; font-weight: 900;
+      font-size: clamp(0.75rem,1.4vw,1rem);
+      letter-spacing: 0.12em;
+      color: var(--black); opacity: 0.5;
+      margin-bottom: clamp(1.5rem,4vw,3rem);
+    }
+
+    /* QUIÉN SOY */
+    .ab-quien-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: clamp(2rem,5vw,5rem);
+      align-items: start;
+    }
+    .ab-quien-title {
+      font-family: 'DM Sans', sans-serif; font-weight: 900;
+      font-size: clamp(1.8rem,4vw,3.5rem);
+      line-height: 1; color: var(--black);
+    }
+    .ab-quien-text {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic; font-weight: 400;
+      font-size: clamp(1rem,1.8vw,1.35rem);
+      line-height: 1.65; color: var(--black); opacity: 0.85;
+    }
+
+    /* FILOSOFÍA */
+    .ab-filo-quote {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic; font-weight: 400;
+      font-size: clamp(2rem,5vw,4rem);
+      line-height: 1.2; color: var(--rose);
+      max-width: 80%;
+    }
+
+    /* METODOLOGÍA — timeline */
+    .ab-timeline {
+      display: flex;
+      gap: clamp(2rem,5vw,5rem);
+      align-items: flex-start;
+    }
+    .ab-timeline-line {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 0.3rem;
+      flex-shrink: 0;
+    }
+    .ab-tl-track {
+      width: 1px;
+      background: rgba(17,17,17,0.15);
+      position: relative;
+      flex: 1;
+    }
+    .ab-tl-fill {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      background: var(--rose);
+      width: 100%;
+      height: 0%;
+      transition: height 0.6s ease;
+    }
+
+    .ab-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      flex: 1;
+    }
+    .ab-step {
+      display: flex;
+      flex-direction: column;
+      padding: clamp(1rem,2.5vw,2rem) 0;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(17,17,17,0.08);
+      position: relative;
+    }
+    .ab-step:first-child { border-top: 1px solid rgba(17,17,17,0.08); }
+
+    .ab-step-num {
+      font-family: 'DM Sans', sans-serif; font-weight: 900;
+      font-size: clamp(0.65rem,1.2vw,0.85rem);
+      letter-spacing: 0.1em; opacity: 0.35;
+      margin-bottom: 0.2em;
+      transition: opacity 0.3s;
+    }
+    .ab-step-name {
+      font-family: 'DM Sans', sans-serif; font-weight: 900;
+      font-size: clamp(2rem,5vw,4.5rem);
+      line-height: 0.9; color: var(--black);
+      opacity: 0.25;
+      transition: opacity 0.4s ease, color 0.4s ease, transform 0.3s ease;
+    }
+    .ab-step.active .ab-step-num { opacity: 0.6; }
+    .ab-step.active .ab-step-name {
+      opacity: 1; color: var(--rose);
+      transform: translateX(8px);
+    }
+    .ab-step.done .ab-step-name { opacity: 0.5; color: var(--black); }
+    .ab-step.done .ab-step-num { opacity: 0.4; }
+
+    /* dot on timeline */
+    .ab-tl-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: rgba(17,17,17,0.2);
+      flex-shrink: 0;
+      transition: background 0.3s;
+      margin: 0 auto;
+    }
+
+    .ab-contact-cta {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-top: clamp(2rem,4vw,3.5rem);
+      cursor: pointer;
+      width: fit-content;
+    }
+    .ab-cta-arrow {
+      font-family: 'DM Sans', sans-serif; font-weight: 900;
+      font-size: clamp(1.2rem,2.5vw,2rem);
+      color: var(--rose);
+      transition: transform 0.3s ease;
+    }
+    .ab-cta-text {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic; font-weight: 400;
+      font-size: clamp(1.2rem,2.5vw,2rem);
+      color: var(--black);
+      border-bottom: 1px solid rgba(17,17,17,0.3);
+      padding-bottom: 2px;
+      transition: color 0.3s, border-color 0.3s;
+    }
+    .ab-contact-cta:hover .ab-cta-arrow { transform: translateX(6px); }
+    .ab-contact-cta:hover .ab-cta-text { color: var(--rose); border-color: var(--rose); }
+
+/* ════ ABOUT ME VERSION 2 ════ */
+
+/* ══ SCROLL REVEAL BASE ══ */
+    .about-v2 .reveal {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.9s cubic-bezier(.22,.68,0,1), transform 0.9s cubic-bezier(.22,.68,0,1);
+    }
+    .about-v2 .reveal.in { opacity: 1; transform: translateY(0); }
+    .about-v2 .reveal-left {
+      opacity: 0;
+      transform: translateX(-40px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+    .about-v2 .reveal-left.in { opacity: 1; transform: translateX(0); }
+    .about-v2 .reveal-scale {
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+    .about-v2 .reveal-scale.in { opacity: 1; transform: scale(1); }
+
+    /* ══ HERO ══ */
+    .about-v2 .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(5rem,10vw,8rem) clamp(2rem,5vw,5rem) clamp(3rem,6vw,5rem);
+      position: relative;
+      text-align: center;
+    }
+
+    .about-v2 .hero-label {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(0.85rem,1.5vw,1.1rem);
+      opacity: 0.5;
+      letter-spacing: 0.08em;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.3s forwards;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 0.5; transform: translateY(0); }
+    }
+    @keyframes fadeUpFull {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .about-v2 .hero-headline {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 900;
+      font-size: clamp(4rem, 13vw, 11rem);
+      line-height: 0.9;
+      color: var(--black);
+      opacity: 0;
+      animation: fadeUpFull 0.9s ease 0.5s forwards;
+    }
+
+    .about-v2 .hero-asterisk {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 900;
+      font-size: clamp(3rem, 9vw, 7rem);
+      line-height: 1;
+      gap: 0.08em;
+      margin: 0.08em 0;
+      opacity: 0;
+      animation: fadeUpFull 0.9s ease 0.7s forwards;
+    }
+
+    .about-v2 .hero-img-wrap {
+      width: clamp(7rem, 14vw, 12rem);
+      height: clamp(7rem, 14vw, 12rem);
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .about-v2 .hero-img-wrap img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+    .about-v2 .hero-img-wrap img.active { opacity: 1; }
+
+    .about-v2 .about-v2 .hero-headline2 {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 900;
+      font-size: clamp(4rem, 13vw, 11rem);
+      line-height: 0.9;
+      color: var(--black);
+      opacity: 0;
+      animation: fadeUpFull 0.9s ease 0.9s forwards;
+    }
+
+    /* ══ QUIÉN SOY ══ */
+    .about-v2 .quien-section {
+      padding: clamp(3rem,7vw,6rem) clamp(2rem,8vw,8rem);
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: clamp(2rem,5vw,6rem);
+      align-items: start;
+      border-top: 1px solid rgba(17,17,17,0.1);
+    }
+
+    .about-v2 .quien-label {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 900;
+      font-size: clamp(0.65rem,1.1vw,0.8rem);
+      letter-spacing: 0.14em;
+      opacity: 0.4;
+      margin-bottom: 0.8rem;
+    }
+
+    .about-v2 .quien-title {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 900;
+      font-size: clamp(2rem,5vw,4rem);
+      line-height: 0.95;
+      color: var(--black);
+    }
+
+    .about-v2 .quien-text {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1rem,1.6vw,1.25rem);
+      line-height: 1.7;
+      opacity: 0.85;
+      padding-top: clamp(1.5rem,3vw,2.5rem);
+    }
+
+    /* ══ FILOSOFÍA — full page typewriter ══ */
+    .about-v2 .filo-section {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding: clamp(4rem,8vw,7rem) clamp(2rem,8vw,8rem);
+      border-top: 1px solid rgba(17,17,17,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-v2 .filo-label {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 900;
+      font-size: clamp(0.65rem,1.1vw,0.8rem);
+      letter-spacing: 0.14em;
+      opacity: 0.4;
+      margin-bottom: clamp(1.5rem,4vw,3rem);
+    }
+
+    .about-v2 .filo-quote {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(2.8rem,8vw,7rem);
+      line-height: 1.1;
+      color: var(--rose);
+      max-width: 95%;
+      min-height: 2em;
+    }
+
+    .about-v2 .filo-cursor {
+      display: inline-block;
+      width: 4px;
+      height: 0.85em;
+      background: var(--rose);
+      margin-left: 4px;
+      vertical-align: baseline;
+      animation: blink 0.7s step-end infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* ══ METODOLOGÍA ══ */
+    .about-v2 .meto-section {
+      padding: clamp(3rem,7vw,6rem) clamp(2rem,8vw,8rem);
+      border-top: 1px solid rgba(17,17,17,0.1);
+    }
+
+    .about-v2 .meto-label {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 900;
+      font-size: clamp(0.65rem,1.1vw,0.8rem);
+      letter-spacing: 0.14em;
+      opacity: 0.4;
+      margin-bottom: clamp(1.5rem,3vw,2.5rem);
+    }
+
+    .ab-timeline {
+      display: flex;
+      gap: clamp(2rem,5vw,5rem);
+      align-items: flex-start;
+    }
+
+    .ab-timeline-line {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 0.3rem;
+      flex-shrink: 0;
+    }
+
+    .ab-tl-track {
+      width: 1px;
+      background: rgba(17,17,17,0.15);
+      position: relative;
+      height: clamp(16rem,35vw,30rem);
+    }
+
+    .ab-tl-fill {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      background: var(--rose);
+      width: 100%;
+      height: 0%;
+      transition: height 0.5s ease;
+    }
+
+    .ab-steps { display: flex; flex-direction: column; flex: 1; }
+
+    .ab-step {
+      display: flex;
+      flex-direction: column;
+      padding: clamp(0.7rem,1.5vw,1.2rem) 0;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(17,17,17,0.08);
+      position: relative;
+    }
+    .ab-step:first-child { border-top: 1px solid rgba(17,17,17,0.08); }
+
+    .ab-step-num {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 900;
+      font-size: clamp(0.6rem,1vw,0.78rem);
+      letter-spacing: 0.1em;
+      opacity: 0.35;
+      margin-bottom: 0.1em;
+      transition: opacity 0.3s;
+    }
+
+    .ab-step-name {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 900;
+      font-size: clamp(1.8rem,4.5vw,4rem);
+      line-height: 0.92;
+      color: var(--black);
+      opacity: 0.22;
+      transition: opacity 0.4s ease, color 0.4s ease, transform 0.3s ease;
+    }
+    .ab-step.active .ab-step-num { opacity: 0.6; }
+    .ab-step.active .ab-step-name { opacity: 1; color: var(--rose); transform: translateX(10px); }
+    .ab-step.done .ab-step-name { opacity: 0.45; color: var(--black); }
+    .ab-step.done .ab-step-num { opacity: 0.35; }
+
+    .ab-contact-cta {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-top: clamp(1.5rem,3vw,2.5rem);
+      cursor: pointer;
+      width: fit-content;
+    }
+    .ab-cta-arrow {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 900;
+      font-size: clamp(1.1rem,2.2vw,1.8rem);
+      color: var(--rose);
+      transition: transform 0.3s ease;
+    }
+    .ab-cta-text {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.1rem,2.2vw,1.8rem);
+      color: var(--black);
+      border-bottom: 1px solid rgba(17,17,17,0.3);
+      padding-bottom: 2px;
+      transition: color 0.3s, border-color 0.3s;
+    }
+    .ab-contact-cta:hover .ab-cta-arrow { transform: translateX(6px); }
+    .ab-contact-cta:hover .ab-cta-text { color: var(--rose); border-color: var(--rose); }
+
+    /* ══ FOOTER ══ */
+    .about-v2 .footer-bridge {
+      height: 60vh;
+      background: linear-gradient(to bottom, #ffffff 0%, var(--footer-rose) 100%);
+      pointer-events: none;
+    }
+
+    .about-v2 .site-footer {
+      background: var(--footer-rose);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(2rem,5vw,4rem) clamp(1.5rem,4vw,3rem) clamp(1rem,3vw,2rem);
+      overflow: hidden;
+    }
+
+    .about-v2 .footer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+    .about-v2 .footer-top.in-view { opacity: 1; transform: translateY(0); }
+
+    .about-v2 .footer-top-left { display: flex; flex-direction: column; gap: 0.3rem; }
+    .about-v2 .footer-top-right { display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; }
+
+    .about-v2 .footer-link {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.2rem, 2.8vw, 2rem);
+      color: rgba(255,255,255,0.9);
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+    }
+    .about-v2 .footer-link:hover { color: #fff; }
+
+    .about-v2 .footer-quote {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.3rem, 3vw, 2.5rem);
+      color: rgba(255,255,255,0.9);
+      text-align: right;
+      line-height: 1.4;
+    }
+    .about-v2 .footer-quote strong { font-style: normal; font-weight: 700; }
+    .about-v2 .footer-quote em { font-style: italic; font-weight: 700; }
+
+    .about-v2 .footer-brand {
+      display: flex;
+      align-items: baseline;
+      line-height: 0.85;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+      opacity: 0;
+      filter: blur(28px);
+      transform: translateY(40px);
+      transition: opacity 1.2s ease 0.2s, filter 1.2s ease 0.2s, transform 1.2s ease 0.2s;
+    }
+    .about-v2 .footer-brand.in-view { opacity: 1; filter: blur(0px); transform: translateY(0); }
+
+    .about-v2 .footer-brand-carmela {
+      font-size: clamp(5rem,17vw,15rem);
+      display: inline-flex;
+      align-items: baseline;
+    }
+    .about-v2 .footer-brand-carmela .s { font-family: 'EB Garamond', Georgia, serif; font-style: italic; font-weight: 400; color: #fff; }
+    .about-v2 .footer-brand-carmela .n { font-family: 'DM Sans', sans-serif; font-weight: 900; color: #fff; }
+    .about-v2 .footer-brand-bofu {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(5rem,17vw,15rem);
+      color: #fff;
+      margin-left: 0.2em;
+    }
+  
+
+
+    /* ════ CONTACT PAGE V2 ════ */
+    .contact-wrap {
+      flex-shrink: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(5rem,12vw,9rem) clamp(2rem,8vw,8rem) clamp(3rem,6vw,5rem);
+    }
+    .field-block {
+      border-bottom: 1.5px solid rgba(17,17,17,0.15);
+      overflow: hidden;
+      transition: border-color 0.3s ease;
+    }
+    .field-block:first-child { border-top: 1.5px solid rgba(17,17,17,0.15); }
+    .field-block.active { border-color: var(--black); }
+    .field-label {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 900;
+      font-size: clamp(1.1rem, 2.8vw, 2.2rem);
+      line-height: 1;
+      white-space: nowrap;
+      color: var(--black);
+      padding: clamp(0.9rem,2vw,1.4rem) 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      transition: opacity 0.3s ease, font-size 0.3s ease, padding 0.3s ease;
+    }
+    .field-label:hover { opacity: 0.7; }
+    .field-block.done .field-label { opacity: 0.35; font-size: clamp(0.8rem,1.5vw,1.1rem); padding: clamp(0.4rem,0.8vw,0.6rem) 0; }
+    .field-block.done .field-label .label-paren { opacity: 0.5; }
+    .label-arrow {
+      font-size: 0.5em;
+      transition: transform 0.4s cubic-bezier(.22,.68,0,1.2), opacity 0.3s;
+      opacity: 0.4;
+      flex-shrink: 0;
+    }
+    .field-block.open .label-arrow { transform: rotate(90deg); opacity: 1; }
+    .field-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.55s cubic-bezier(0.4,0,0.2,1);
+    }
+    .field-block.open .field-body { max-height: 500px; }
+    .field-inner { padding: 0 0 clamp(1.5rem,3vw,2.5rem); }
+    .field-input {
+      width: 100%;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.2rem,3vw,2.2rem);
+      color: var(--black);
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(17,17,17,0.2);
+      outline: none;
+      padding: 0.5rem 0 0.8rem;
+      transition: border-color 0.3s;
+      caret-color: var(--rose);
+    }
+    .field-input::placeholder { color: rgba(17,17,17,0.3); font-style: italic; }
+    .field-input:focus { border-color: var(--black); }
+    .service-options { display: flex; flex-direction: column; gap: 0; }
+    .service-opt {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.2rem,2.8vw,2rem);
+      color: var(--black);
+      padding: 0.55rem 0;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(17,17,17,0.07);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: opacity 0.2s;
+      user-select: none;
+    }
+    .service-opt:last-child { border-bottom: none; }
+    .service-options:hover .service-opt { opacity: 0.3; }
+    .service-options:hover .service-opt:hover { opacity: 1; }
+    .service-opt.selected { opacity: 1 !important; }
+    .opt-mark {
+      width: 1.1em;
+      height: 1.1em;
+      border: 1.5px solid rgba(17,17,17,0.25);
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .service-opt.selected .opt-mark { border-color: var(--rose); background: var(--rose); }
+    .opt-mark-dot {
+      width: 0.45em;
+      height: 0.45em;
+      border-radius: 50%;
+      background: #fff;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .service-opt.selected .opt-mark-dot { opacity: 1; }
+    .field-textarea {
+      width: 100%;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.1rem,2.5vw,1.8rem);
+      color: var(--black);
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(17,17,17,0.2);
+      outline: none;
+      resize: none;
+      padding: 0.5rem 0 0.8rem;
+      min-height: 120px;
+      transition: border-color 0.3s;
+      caret-color: var(--rose);
+      line-height: 1.5;
+    }
+    .field-textarea::placeholder { color: rgba(17,17,17,0.3); font-style: italic; }
+    .field-textarea:focus { border-color: var(--black); }
+    .send-wrap {
+      padding: clamp(2rem,5vw,4rem) 0 0;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      pointer-events: none;
+    }
+    .send-wrap.visible { opacity: 1; transform: translateY(0); pointer-events: all; }
+    .send-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 900;
+      font-size: clamp(0.75rem,1.4vw,1rem);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #fff;
+      background: var(--black);
+      border: none;
+      padding: 1.1rem 3rem;
+      cursor: pointer;
+      transition: background 0.25s, transform 0.2s;
+    }
+    .send-btn:hover { background: var(--rose); transform: translateY(-2px); }
+    .sent-msg { display: none; padding: clamp(2rem,5vw,4rem) 0 0; }
+    .sent-msg.visible { display: block; }
+    .sent-headline {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 900;
+      font-size: clamp(1.8rem,5vw,4rem);
+      color: var(--black);
+      line-height: 1.05;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .sent-msg.visible .sent-headline { opacity: 1; transform: translateY(0); }
+    .sent-sub {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1rem,2vw,1.5rem);
+      color: var(--black);
+      opacity: 0;
+      margin-top: 0.6rem;
+      transform: translateY(16px);
+      transition: opacity 0.7s ease 0.15s, transform 0.7s ease 0.15s;
+    }
+    .sent-msg.visible .sent-sub { opacity: 0.6; transform: translateY(0); }
+    .sent-time {
+      display: inline-block;
+      margin-top: 1.2rem;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 900;
+      font-size: clamp(0.65rem,1.2vw,0.85rem);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #fff;
+      background: var(--rose);
+      padding: 0.5rem 1.2rem;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.6s ease 0.3s, transform 0.6s ease 0.3s;
+    }
+    .sent-msg.visible .sent-time { opacity: 1; transform: translateY(0); }
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(30px);
+      background: var(--black);
+      color: #fff;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(0.95rem,1.8vw,1.3rem);
+      padding: 1rem 2rem;
+      max-width: 88vw;
+      text-align: center;
+      line-height: 1.6;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  </style>
+</head>
+<body>
+
+  <!-- ════ FIXED HEADER ════ -->
+  <div id="site-header">
+    <a class="logo-link" onclick="showPage('aboutme')">
+      <div class="logo-carmela">
+        <span class="s">C</span><span class="n">arm</span><span class="s">e</span><span class="n">la</span>
+      </div>
+      <span class="logo-bofu">Bofu</span>
+    </a>
+    <button class="menu-btn" onclick="goToMenu()"><em>M</em>enú</button>
+  </div>
+
+  <!-- ════ FIXED BOTTOM BAR (solo servicios) ════ -->
+  <div id="fixed-bottom">
+    <span>SCROLL ↓</span>
+    <span onclick="showPage('contact')">DON'T BE SHY >>> CONTACTA</span>
+  </div>
+
+  <!-- ════ LOADER ════ -->
+  <div id="screen-loader">
+    <div class="lang-bar">
+      <span class="lang-item" id="lang-es" onclick="setLang('es')">( ESP<em>A</em>ÑOL )</span>
+      <span class="lang-item inactive" id="lang-en" onclick="setLang('en')">( I<em>N</em>GLÉS )</span>
+    </div>
+    <div class="loader-stage">
+      <div class="loading-label" id="loading-label">( 0% carga )</div>
+    </div>
+  </div>
+
+  <!-- ════ MAIN PAGE ════ -->
+  <div id="page-main" class="page">
+
+    <!-- SECTION 1: Video full screen -->
+    <div class="main-video-section" id="main-video-section" style="position:relative;">
+      <video playsinline autoplay muted loop preload="auto">
+        <source src="IMG_6263.MOV" type="video/mp4">
+      </video>
+    </div>
+
+    <!-- SECTION 2: Carmela Bofu full screen with typewriter -->
+    <div class="main-brand-section" id="main-brand-section" style="position:relative;">
+      <div class="brand-carmela" id="brand-carmela-anim">
+        <span class="s" id="bc-C"></span><span class="n" id="bc-arm"></span><span class="s" id="bc-e"></span><span class="n" id="bc-la"></span>
+      </div>
+      <div class="brand-bofu" id="brand-bofu-anim"></div>
+    </div>
+
+    <!-- SECTION 3: Menu full screen -->
+    <div class="menu-section" id="main-menu-section">
+      <ul class="nav-items" id="nav-items">
+        <li class="nav-row">
+          <div class="nav-row-inner">
+            <a class="nav-link" href="#" onclick="showPage('servicios');return false;">SERVICIOS</a>
+          </div>
+        </li>
+        <li class="nav-row">
+          <div class="nav-row-inner">
+            <span class="nav-aside">Mis</span>
+            <a class="nav-link" href="#" onclick="showPage('trabajos');return false;">TRABAJOS</a>
+          </div>
+        </li>
+        <li class="nav-row" style="align-items:center;">
+          <div class="nav-row-inner" style="align-items:center;">
+            <div class="nav-asterisk" onclick="showPage('clientes')" style="cursor:pointer;">
+              <span>*(</span>
+              <div style="position:relative;height:clamp(1.8rem,4vw,3.5rem);width:clamp(1.8rem,4vw,3.5rem);">
+                <img id="cli-logo-0" src="ue.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:1;transition:opacity 0.2s;mix-blend-mode:multiply;">
+                <img id="cli-logo-1" src="catadermlogo.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 0.2s;mix-blend-mode:multiply;">
+                <img id="cli-logo-2" src="LOGO-LA-VIE-EN-ROSE-848x1024.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 0.2s;mix-blend-mode:multiply;">
+              </div>
+              <span>)</span>
+            </div>
+            <span class="nav-aside-right">Clientes</span>
+          </div>
+        </li>
+        <li class="nav-row">
+          <div class="nav-row-inner">
+            <span class="nav-aside">Yo</span>
+            <a class="nav-link" href="#" onclick="showPage('aboutme');return false;">ABOUT ME</a>
+          </div>
+        </li>
+        <li class="nav-row">
+          <div class="nav-row-inner">
+            <a class="nav-link" href="#" onclick="showPage('contact');return false;">CONTACT</a>
+          </div>
+        </li>
+      </ul>
+      <span class="nav-bottom-label">Me necesitas</span>
+    </div>
+
+  </div>
+
+  <!-- ════ SERVICIOS PAGE ════ -->
+  <div id="page-servicios" class="page">
+
+
+    <!-- BRANDING -->
+    <div class="srv-block">
+      <div class="sb-labels">
+        <span>Piezas de marca</span>
+        <span>Señaletica</span>
+        <span>Rediseños</span>
+      </div>
+      <div class="sb-content">
+        <div class="sb-headline">BRANDING<br>E<br>IDENTIDAD<br>VISUAL.</div>
+        <div class="sb-asterisk">
+          <span>*(</span>
+          <div class="sb-img-wrap">
+            <img src="logofinal.png" alt="" class="active" id="simg0">
+            <img src="logo.jpg" alt="" id="simg1">
+            <img src="Bofu_mockup.png" alt="" id="simg2">
+          </div>
+          <span>)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOTOGRAFÍA -->
+    <div class="srv-block reveal" id="foto-section">
+      <div class="sb-labels">
+        <span>Campañas</span>
+        <span>Productos</span>
+        <span>Eventos</span>
+      </div>
+      <div class="sb-content">
+        <div class="sb-headline">FOTOGRAFÍA.</div>
+        <div class="sb-asterisk">
+          <span>*(</span>
+          <div class="sb-img-wrap">
+            <img src="progressisamindset.png" alt="" class="active" id="fimg0">
+            <img src="IMG_6345.JPG" alt="" id="fimg1">
+            <img src="IMG_6408.JPG" alt="" id="fimg2">
+          </div>
+          <span>)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIRECCIÓN ARTÍSTICA -->
+    <div class="srv-block reveal" id="da-section">
+      <div class="sb-labels">
+        <span>Concepto visual</span>
+        <span>Estilo gráfico</span>
+        <span>Dirección estética</span>
+        <span>Narrativa visual</span>
+      </div>
+      <div class="sb-content">
+        <div class="sb-headline">DIRECCIÓN<br>ARTISTICA</div>
+        <div class="sb-asterisk">
+          <span>*(</span>
+          <div class="sb-img-wrap">
+            <img src="fotony.JPG" alt="" class="active" id="daimg0">
+            <img src="CLEMETESALEGUAPO.jpg" alt="" id="daimg1">
+            <img src="cinturon.png" alt="" id="daimg2">
+          </div>
+          <span>)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DISEÑO EDITORIAL -->
+    <div class="srv-block reveal" id="de-section">
+      <div class="sb-labels">
+        <span>Revistas</span>
+        <span>Libros</span>
+        <span>Catálogos</span>
+        <span>Menús</span>
+        <span>Presentaciones</span>
+        <span>Portadas</span>
+        <span>Carteles</span>
+      </div>
+      <div class="sb-content">
+        <div class="sb-headline">DISEÑO<br>EDITORIAL<br>Y PIEZAS<br>GRÁFICAS.</div>
+        <div class="sb-asterisk">
+          <span>*(</span>
+          <div class="sb-img-wrap">
+            <img src="cartelcocheron.png" alt="" class="active" id="deimg0">
+            <img src="im1.PNG" alt="" id="deimg1">
+            <img src="CArtel _VicentMArco_copia.png" alt="" id="deimg2">
+          </div>
+          <span>)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER BRIDGE -->
+    <div class="footer-bridge"></div>
+
+    <!-- FOOTER -->
+    <div class="site-footer">
+      <div class="footer-top" id="footer-top">
+        <div class="footer-top-left">
+          <a class="footer-link" href="https://www.instagram.com/carmelabofu" target="_blank">( @carmelabofu )</a>
+          <a class="footer-link" onclick="showPage('contact')">( contact me )</a>
+        </div>
+        <div class="footer-top-right">
+          <span class="footer-quote">Sometimes you have to <strong>let go</strong> <em>to create</em> something new.</span>
+          <a class="footer-link" onclick="showPage('trabajos')">( see my work )</a>
+        </div>
+      </div>
+      <div class="footer-brand" id="footer-brand">
+        <div class="footer-brand-carmela">
+          <span class="s">C</span><span class="n">arm</span><span class="s">e</span><span class="n">la</span>
+        </div>
+        <div class="footer-brand-bofu">Bofu</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ════ ABOUT ME PAGE ════ -->
+  <div id="page-aboutme" class="page about-v2">
+<!-- ══ HERO ══ -->
+  <section class="hero">
+    <span class="hero-label">( quién soy )</span>
+    <div class="hero-headline">VIVIR<br>POR<br>Y PARA</div>
+    <div class="hero-asterisk">
+      <span>*(</span>
+      <div class="hero-img-wrap">
+        <img src="IMG_3386.JPG"  alt="" class="active" id="abimg0">
+        <img src="IMG_5099.JPG"  alt="" id="abimg1">
+        <img src="IMG_8131.jpg"  alt="" id="abimg2">
+        <img src="IMG_8316.jpg"  alt="" id="abimg3">
+        <img src="IMG_3487.jpg"  alt="" id="abimg4">
+        <img src="IMG_3595.jpg"  alt="" id="abimg5">
+      </div>
+      <span>)</span>
+    </div>
+    <div class="hero-headline2">EL DISEÑO.</div>
+  </section>
+
+  <!-- ══ QUIÉN SOY ══ -->
+  <section class="quien-section">
+    <div>
+      <div class="quien-label reveal">( QUIÉN SOY )</div>
+      <div class="quien-title reveal" style="transition-delay:0.1s">Quién<br>soy</div>
+    </div>
+    <p class="quien-text reveal" style="transition-delay:0.2s">
+      Soy una persona curiosa, creativa y en constante evolución. Me mueve la necesidad de comprender, experimentar y crear cosas con significado. Encuentro inspiración en la intersección entre el arte, la tecnología y las experiencias humanas, y disfruto transformando ideas en proyectos que conecten con las personas. Más que buscar respuestas definitivas, me interesa explorar posibilidades, aprender continuamente y construir una vida alineada con mis valores, mi sensibilidad y mi forma de ver el mundo.
+    </p>
+  </section>
+
+  <!-- ══ FILOSOFÍA ══ -->
+  <section class="filo-section">
+    <div class="filo-label reveal">( FILOSOFÍA )</div>
+    <p class="filo-quote" id="filo-quote"><span class="filo-cursor"></span></p>
+  </section>
+
+  <!-- ══ METODOLOGÍA ══ -->
+  <section class="meto-section">
+    <div class="meto-label reveal">( METODOLOGÍA )</div>
+    <div class="ab-timeline reveal" style="transition-delay:0.15s">
+      <div class="ab-timeline-line">
+        <div style="height:clamp(1.5rem,3vw,2.5rem);"></div>
+        <div class="ab-tl-track">
+          <div class="ab-tl-fill" id="ab-tl-fill"></div>
+        </div>
+      </div>
+      <div class="ab-steps" id="ab-steps">
+        <div class="ab-step" onclick="activateStep(0)">
+          <span class="ab-step-num">01</span>
+          <span class="ab-step-name">Escuchar</span>
+        </div>
+        <div class="ab-step" onclick="activateStep(1)">
+          <span class="ab-step-num">02</span>
+          <span class="ab-step-name">Investigar</span>
+        </div>
+        <div class="ab-step" onclick="activateStep(2)">
+          <span class="ab-step-num">03</span>
+          <span class="ab-step-name">Imaginar</span>
+        </div>
+        <div class="ab-step" onclick="activateStep(3)">
+          <span class="ab-step-num">04</span>
+          <span class="ab-step-name">Construir</span>
+        </div>
+        <div class="ab-step" onclick="activateStep(4)">
+          <span class="ab-step-num">05</span>
+          <span class="ab-step-name">Refinar</span>
+        </div>
+        <div class="ab-step" onclick="activateStep(5)">
+          <span class="ab-step-num">06</span>
+          <span class="ab-step-name">Evolucionar</span>
+        </div>
+
+        <div class="ab-contact-cta" onclick="showPage('contact')">
+          <span class="ab-cta-arrow">→</span>
+          <span class="ab-cta-text">Contacta conmigo</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ FOOTER ══ -->
+  <div class="footer-bridge"></div>
+  <footer class="site-footer">
+    <div class="footer-top" id="about-footer-top">
+      <div class="footer-top-left">
+        <a class="footer-link" href="https://www.instagram.com/carmelabofu" target="_blank">( @carmelabofu )</a>
+        <a class="footer-link" onclick="showPage('contact')">( contact me )</a>
+      </div>
+      <div class="footer-top-right">
+        <span class="footer-quote">Sometimes you have to <strong>let go</strong> <em>to create</em> something new.</span>
+        <a class="footer-link" onclick="showPage('trabajos')">( see my work )</a>
+      </div>
+    </div>
+    <div class="footer-brand" id="about-footer-brand">
+      <div class="footer-brand-carmela">
+        <span class="s">C</span><span class="n">arm</span><span class="s">e</span><span class="n">la</span>
+      </div>
+      <div class="footer-brand-bofu">Bofu</div>
+    </div>
+  </footer>
+  </div>
+
+  <!-- ════ CLIENTES PAGE ════ -->
+  <div id="page-clientes" class="page">
+    <div class="clientes-layout">
+
+      <div class="clientes-view-toggle">
+        <a class="active" id="toggle-list" onclick="clientesView('list')">List view</a>
+        <span>/</span>
+        <a id="toggle-grid" onclick="clientesView('grid')">Grid view</a>
+      </div>
+
+      <!-- LIST VIEW -->
+      <ul class="clientes-list" id="clientes-list">
+        <li class="cliente-item"
+            onmouseenter="previewCliente(['ue.png'], true)"
+            onmouseleave="clearPreview()"
+            onclick="showProyecto('señaletica-ue')">
+          <span class="cliente-name">Universidad Europea</span>
+          <span class="cliente-type">Señaletica / Identidad visual</span>
+        </li>
+        <li class="cliente-item"
+            onmouseenter="previewCliente(['catadermlogo.png'], true)"
+            onmouseleave="clearPreview()"
+            onclick="showProyecto('cataderm')">
+          <span class="cliente-name">Cataderm Clinic</span>
+          <span class="cliente-type">Branding / Fotografía</span>
+        </li>
+        <li class="cliente-item"
+            onmouseenter="previewCliente(['LOGO-LA-VIE-EN-ROSE-848x1024.png'], true)"
+            onmouseleave="clearPreview()"
+            onclick="showProyecto('lavieenfleurs')">
+          <span class="cliente-name">La Vie en Fleurs</span>
+          <span class="cliente-type">Fotografía / Dirección artística</span>
+        </li>
+      </ul>
+
+      <!-- GRID VIEW -->
+      <div class="clientes-grid" id="clientes-grid">
+        <div class="cliente-grid-item" onclick="showProyecto('señaletica-ue')">
+          <div class="cliente-grid-img"><img src="ue.png" alt="UE" style="mix-blend-mode:multiply;"></div>
+          <div class="cliente-grid-name">Universidad Europea</div>
+          <div class="cliente-grid-type">Señaletica / Identidad visual</div>
+        </div>
+        <div class="cliente-grid-item" onclick="showProyecto('cataderm')">
+          <div class="cliente-grid-img"><img src="catadermlogo.png" alt="Cataderm" style="mix-blend-mode:multiply;"></div>
+          <div class="cliente-grid-name">Cataderm Clinic</div>
+          <div class="cliente-grid-type">Branding / Fotografía</div>
+        </div>
+        <div class="cliente-grid-item" onclick="showProyecto('lavieenfleurs')">
+          <div class="cliente-grid-img"><img src="LOGO-LA-VIE-EN-ROSE-848x1024.png" alt="La Vie en Fleurs" style="mix-blend-mode:multiply;"></div>
+          <div class="cliente-grid-name">La Vie en Fleurs</div>
+          <div class="cliente-grid-type">Fotografía / Dirección artística</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Preview strip bottom right -->
+    <div class="clientes-preview" id="clientes-preview"></div>
+
+  </div>
+
+  <!-- ════ TRABAJOS PAGE ════ -->
+  <div id="page-trabajos" class="page">
+    <div class="trabajos-layout">
+
+      <!-- LEFT: 3D sphere gallery -->
+      <div class="trabajos-cube-col">
+        <div class="sphere-scene" id="sphere-scene">
+          <div class="sphere-ring" id="sphere-ring"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: project list -->
+      <div class="trabajos-list-col">
+        <ul class="trabajos-list" id="trabajos-list">
+          <li data-project="proyecto-fem"    data-img="Imagen1fem.png"            onmouseenter="hoverProyecto(this)" onmouseleave="leaveProyecto()"><a onclick="showProyecto('proyecto-fem')">Proyecto Fem</a></li>
+          <li data-project="cartel-elena"    data-img="elenamarti.PNG"             onmouseenter="hoverProyecto(this)" onmouseleave="leaveProyecto()"><a onclick="showProyecto('cartel-elena')">Cartel Elena Martí</a></li>
+          <li data-project="revista-atypical" data-img="RevistaAtypicalportada.jpeg" onmouseenter="hoverProyecto(this)" onmouseleave="leaveProyecto()"><a onclick="showProyecto('revista-atypical')">Revista Atypical</a></li>
+          <li data-project="cartel-collita"  data-img="imagen2fem.png"             onmouseenter="hoverProyecto(this)" onmouseleave="leaveProyecto()"><a onclick="showProyecto('cartel-collita')">Cartel La Collita</a></li>
+          <li data-project="señaletica-ue"   data-img="Sen_aletica.JPG"            onmouseenter="hoverProyecto(this)" onmouseleave="leaveProyecto()"><a onclick="showProyecto('señaletica-ue')">Señaletica UE</a></li>
+          <li data-project="cocheron"        data-img="cartelcocheron.png"         onmouseenter="hoverProyecto(this)" onmouseleave="leaveProyecto()"><a onclick="showProyecto('cocheron')">El Cocherón</a></li>
+          <li data-project="nobu"            data-img="mocupelenacopia.png"        onmouseenter="hoverProyecto(this)" onmouseleave="leaveProyecto()"><a onclick="showProyecto('nobu')">Nobu</a></li>
+          <li data-project="portada-times"   data-img="Portadarevistatimes.jpg"    onmouseenter="hoverProyecto(this)" onmouseleave="leaveProyecto()"><a onclick="showProyecto('portada-times')">Portada Revista Times</a></li>
+          <li data-project="premios-steam"   data-img="progressisamindset.png"     onmouseenter="hoverProyecto(this)" onmouseleave="leaveProyecto()"><a onclick="showProyecto('premios-steam')">Diseño Premios Steam</a></li>
+          <li data-project="cataderm"        data-img="cataderm.JPG"               onmouseenter="hoverProyecto(this)" onmouseleave="leaveProyecto()"><a onclick="showProyecto('cataderm')">Cataderm Clinic</a></li>
+          <li data-project="club-crr"        data-img="logofinal.png"              onmouseenter="hoverProyecto(this)" onmouseleave="leaveProyecto()"><a onclick="showProyecto('club-crr')">Rediseño Club CRR</a></li>
+          <li data-project="club-emprende"   data-img="Bofu_mockup.png"            onmouseenter="hoverProyecto(this)" onmouseleave="leaveProyecto()"><a onclick="showProyecto('club-emprende')">Rediseño Club Emprende</a></li>
+          <li data-project="vds"             data-img="vds.JPG"                    onmouseenter="hoverProyecto(this)" onmouseleave="leaveProyecto()"><a onclick="showProyecto('vds')">VDS</a></li>
+          <li data-project="blackcrew"       data-img="CLEMETESALEGUAPO.jpg"       onmouseenter="hoverProyecto(this)" onmouseleave="leaveProyecto()"><a onclick="showProyecto('blackcrew')">RRSS BlackCrew</a></li>
+          <li data-project="collage"         data-img="Collageanalogico.jpg"       onmouseenter="hoverProyecto(this)" onmouseleave="leaveProyecto()"><a onclick="showProyecto('collage')">Collage Analógico</a></li>
+          <li data-project="habitat"         data-img="feriahabitat.JPG"           onmouseenter="hoverProyecto(this)" onmouseleave="leaveProyecto()"><a onclick="showProyecto('habitat')">Feria Habitat</a></li>
+          <li data-project="brunobozzo"      data-img="imagen3fem.png"             onmouseenter="hoverProyecto(this)" onmouseleave="leaveProyecto()"><a onclick="showProyecto('brunobozzo')">Colab Bruno Bozzo</a></li>
+          <li data-project="lavieenfleurs"   data-img="Imagen4fem.png"             onmouseenter="hoverProyecto(this)" onmouseleave="leaveProyecto()"><a onclick="showProyecto('lavieenfleurs')">Fotos La Vie en Fleurs</a></li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ════ CONTACT PAGE ════ -->
+  <div id="page-contact" class="page">
+    <div class="contact-wrap">
+
+      <div class="field-block" id="block-email">
+        <div class="field-label" onclick="toggleField('email')">
+          <span>( <span class="label-paren">TU CORREO</span> )</span>
+          <span class="label-arrow">▶</span>
+        </div>
+        <div class="field-body">
+          <div class="field-inner">
+            <input class="field-input" id="input-email" type="email" placeholder="hola@tucorreo.com" autocomplete="email" oninput="checkSend()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="field-block" id="block-service">
+        <div class="field-label" onclick="toggleField('service')">
+          <span>( <span class="label-paren">QUÉ SERVICIO NECESITAS</span> )</span>
+          <span class="label-arrow">▶</span>
+        </div>
+        <div class="field-body">
+          <div class="field-inner">
+            <div class="service-options" id="service-options">
+              <div class="service-opt" onclick="selectService(this, 'Branding e Identidad Visual')"><span class="opt-mark"><span class="opt-mark-dot"></span></span>Branding e Identidad Visual</div>
+              <div class="service-opt" onclick="selectService(this, 'Fotografía')"><span class="opt-mark"><span class="opt-mark-dot"></span></span>Fotografía</div>
+              <div class="service-opt" onclick="selectService(this, 'Dirección Artística')"><span class="opt-mark"><span class="opt-mark-dot"></span></span>Dirección Artística</div>
+              <div class="service-opt" onclick="selectService(this, 'Diseño Editorial y Piezas Gráficas')"><span class="opt-mark"><span class="opt-mark-dot"></span></span>Diseño Editorial y Piezas Gráficas</div>
+              <div class="service-opt" onclick="selectService(this, 'Otra cosa')"><span class="opt-mark"><span class="opt-mark-dot"></span></span>Otra cosa</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-block" id="block-more">
+        <div class="field-label" onclick="toggleField('more')">
+          <span>( <span class="label-paren">CUÉNTAME MÁS</span> )</span>
+          <span class="label-arrow">▶</span>
+        </div>
+        <div class="field-body">
+          <div class="field-inner">
+            <textarea class="field-textarea" id="input-more" placeholder="Cuéntame tu proyecto, tus ideas, tus plazos..." oninput="autoResize(this); checkSend()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="send-wrap" id="send-wrap">
+        <button class="send-btn" onclick="sendForm()">ENVIAR →</button>
+      </div>
+
+      <div class="sent-msg" id="sent-msg">
+        <div class="sent-headline">Muchísimas gracias<br>por contactar conmigo.</div>
+        <p class="sent-sub">Te responderé lo antes posible — estoy segura de que vamos a crear algo increíble.</p>
+        <span class="sent-time">⏱ Tiempo de respuesta habitual: 24–48 h</span>
+      </div>
+
+      <div class="toast" id="toast">
+        Muchísimas gracias por contactar conmigo ✦<br>
+        <span style="opacity:0.7;font-size:0.9em;">Te respondo en 24–48 h</span>
+      </div>
+    </div>
+
+    <div class="footer-bridge"></div>
+    <div class="site-footer">
+      <div class="footer-top contact-footer-top">
+        <div class="footer-top-left">
+          <a class="footer-link" href="https://www.instagram.com/carmelabofu" target="_blank">( @carmelabofu )</a>
+          <a class="footer-link" onclick="showPage('contact')">( contact me )</a>
+        </div>
+        <div class="footer-top-right">
+          <span class="footer-quote">Sometimes you have to <strong>let go</strong> <em>to create</em> something new.</span>
+          <a class="footer-link" onclick="showPage('trabajos')">( see my work )</a>
+        </div>
+      </div>
+      <div class="footer-brand contact-footer-brand">
+        <div class="footer-brand-carmela">
+          <span class="s">C</span><span class="n">arm</span><span class="s">e</span><span class="n">la</span>
+        </div>
+        <div class="footer-brand-bofu">Bofu</div>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    /* ── Loader ── */
+    var copy = { es: { load: 'carga' }, en: { load: 'load' } };
+    var lang = 'es', pct = 0, iv;
+
+    function setLang(l) {
+      lang = l;
+      document.getElementById('lang-es').classList.toggle('inactive', l !== 'es');
+      document.getElementById('lang-en').classList.toggle('inactive', l !== 'en');
+      renderLabel(pct);
+    }
+    function renderLabel(v) {
+      document.getElementById('loading-label').textContent = '( ' + v + '% ' + copy[lang].load + ' )';
+    }
+    function launchMain() {
+      document.getElementById('screen-loader').classList.add('fade-out');
+      document.getElementById('site-header').style.display = 'flex';
+      showPage('main');
+      setTimeout(function() { document.getElementById('screen-loader').style.display = 'none'; }, 900);
+    }
+    function startLoading() {
+      pct = 0; renderLabel(0);
+      iv = setInterval(function() {
+        if (pct >= 100) { clearInterval(iv); renderLabel(100); setTimeout(launchMain, 400); return; }
+        var step;
+        if (pct < 20)      step = Math.random() * 3 + 1;
+        else if (pct < 60) step = Math.random() * 1.2 + 0.4;
+        else if (pct < 85) step = Math.random() * 2 + 0.6;
+        else               step = Math.random() * 2.5 + 1;
+        pct = Math.min(100, Math.round(pct + step));
+        renderLabel(pct);
+      }, 90);
+    }
+
+    /* ── Page router ── */
+    function showPage(name) {
+      document.querySelectorAll('.page').forEach(function(p) {
+        p.classList.remove('visible');
+        p.scrollTop = 0;
+      });
+      var target = document.getElementById('page-' + name);
+      if (target) target.classList.add('visible');
+      /* Fixed bottom bar only on servicios */
+      var bar = document.getElementById('fixed-bottom');
+      if (bar) bar.style.display = (name === 'servicios') ? 'flex' : 'none';
+      /* Reset typewriter when going back to main */
+      if (name === 'main') {
+        brandAnimated = false;
+        ['bc-C','bc-arm','bc-e','bc-la'].forEach(function(id) {
+          var el = document.getElementById(id);
+          if (el) el.textContent = '';
+        });
+        var bf = document.getElementById('brand-bofu-anim');
+        if (bf) bf.textContent = '';
+      }
+    }
+
+    /* ── Nav hover ── */
+    var navList = document.getElementById('nav-items');
+    var navRows = navList.querySelectorAll('.nav-row');
+    navRows.forEach(function(row) {
+      row.addEventListener('mouseenter', function() { navList.classList.add('has-hover'); });
+      row.addEventListener('mouseleave', function() {
+        setTimeout(function() {
+          if (!navList.querySelector('.nav-row:hover')) navList.classList.remove('has-hover');
+        }, 30);
+      });
+    });
+
+    /* ── Slideshows ── */
+    function makeSlideshow(ids, startIdx, delayMs, intervalMs) {
+      var imgs = ids.map(function(id) { return document.getElementById(id); });
+      if (!imgs[0]) return;
+      var idx = startIdx;
+      setTimeout(function() {
+        setInterval(function() {
+          imgs[idx].classList.remove('active');
+          idx = (idx + 1) % imgs.length;
+          imgs[idx].classList.add('active');
+        }, intervalMs);
+      }, delayMs);
+    }
+    makeSlideshow(['simg0','simg1','simg2'],   0, 0,    2000);
+    makeSlideshow(['fimg0','fimg1','fimg2'],   0, 666,  2000);
+    makeSlideshow(['daimg0','daimg1','daimg2'],0, 1333, 2000);
+    makeSlideshow(['deimg0','deimg1','deimg2'],0, 444,  2000);
+
+    /* ── Scroll reveal for service sections ── */
+    var revealObs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) {
+        if (e.isIntersecting) e.target.classList.add('in-view');
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.srv-block.reveal').forEach(function(el) {
+      revealObs.observe(el);
+    });
+
+    /* ── Footer reveals ── */
+    var footerTop = document.getElementById('footer-top');
+    var footerBrand = document.getElementById('footer-brand');
+    var topObs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) { if (e.isIntersecting) e.target.classList.add('in-view'); });
+    }, { threshold: 0.15 });
+    var brandObs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) { if (e.isIntersecting) e.target.classList.add('in-view'); });
+    }, { threshold: 0.3 });
+    if (footerTop) topObs.observe(footerTop);
+    if (footerBrand) brandObs.observe(footerBrand);
+
+
+    /* ── Typewriter for brand ── */
+    var brandAnimated = false;
+    var mainPage = document.getElementById('page-main');
+
+    function runTypewriter() {
+      if (brandAnimated) return;
+      brandAnimated = true;
+
+      var parts = [
+        { el: 'bc-C',   text: 'C',   delay: 0   },
+        { el: 'bc-arm', text: 'arm', delay: 120  },
+        { el: 'bc-e',   text: 'e',   delay: 360  },
+        { el: 'bc-la',  text: 'la',  delay: 480  },
+      ];
+      var bofu = document.getElementById('brand-bofu-anim');
+
+      parts.forEach(function(p) {
+        setTimeout(function() {
+          var el = document.getElementById(p.el);
+          if (el) el.textContent = p.text;
+        }, p.delay);
+      });
+
+      setTimeout(function() {
+        if (bofu) {
+          var bofuText = 'Bofu';
+          var i = 0;
+          var t = setInterval(function() {
+            bofu.textContent = bofuText.slice(0, i + 1);
+            i++;
+            if (i >= bofuText.length) clearInterval(t);
+          }, 80);
+        }
+      }, 650);
+    }
+
+    /* Trigger typewriter when brand section enters viewport */
+    var brandSection = document.querySelector('.main-brand-section');
+    if (brandSection) {
+      var brandVisObs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) {
+          if (e.isIntersecting) runTypewriter();
+        });
+      }, { threshold: 0.5 });
+      brandVisObs.observe(brandSection);
+    }
+
+    /* Reset typewriter when main page is shown again */
+    var origShowPage = showPage;
+
+
+    /* ── Brand section background cycle ── */
+    var bgStates = ['bg-white', 'bg-black', 'bg-rose'];
+    var bgIdx = 0;
+    var brandSectionEl = document.querySelector('.main-brand-section');
+    if (brandSectionEl) {
+      brandSectionEl.classList.add('bg-white');
+      setInterval(function() {
+        brandSectionEl.classList.remove(bgStates[bgIdx]);
+        bgIdx = (bgIdx + 1) % bgStates.length;
+        brandSectionEl.classList.add(bgStates[bgIdx]);
+      }, 2000);
+    }
+
+
+    /* ── Scroll blur between main sections ── */
+    var mainSections = document.querySelectorAll(
+      '#page-main .main-video-section, #page-main .main-brand-section, #page-main .menu-section'
+    );
+
+    var blurObs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) {
+        if (e.isIntersecting) {
+          e.target.classList.remove('section-blur-out');
+          e.target.classList.add('section-blur-in');
+        } else {
+          e.target.classList.remove('section-blur-in');
+          e.target.classList.add('section-blur-out');
+        }
+      });
+    }, {
+      threshold: 0.4
+    });
+
+    mainSections.forEach(function(s) {
+      s.classList.add('section-blur-out');
+      blurObs.observe(s);
+    });
+
+
+    /* ── Go to menu: if on main scroll to it, else switch page then scroll ── */
+    function goToMenu() {
+      var mainPage = document.getElementById('page-main');
+      var menuSection = document.getElementById('main-menu-section');
+      if (mainPage && mainPage.classList.contains('visible')) {
+        menuSection.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        showPage('main');
+        setTimeout(function() {
+          menuSection.scrollIntoView({ behavior: 'smooth' });
+        }, 300);
+      }
+    }
+
+
+
+    /* ── Opacity fade on scroll ── */
+    var mainPageEl = document.getElementById('page-main');
+    function updateOpacityFades() {
+      if (!mainPageEl) return;
+      var scrollY = mainPageEl.scrollTop;
+      var vh = window.innerHeight;
+      var videoEl = document.querySelector('.main-video-section');
+      var brandEl = document.getElementById('main-brand-section');
+      if (videoEl) {
+        var vFade = Math.max(0, 1 - (scrollY / (vh * 0.7)));
+        videoEl.style.opacity = vFade;
+      }
+      if (brandEl) {
+        var bFade = Math.max(0, Math.min(1, (scrollY - vh * 0.3) / (vh * 0.4)));
+        var bFadeOut = Math.max(0, 1 - (scrollY - vh * 1.3) / (vh * 0.4));
+        brandEl.style.opacity = Math.min(bFade, bFadeOut);
+      }
+    }
+    if (mainPageEl) mainPageEl.addEventListener('scroll', updateOpacityFades);
+
+
+
+    /* ── Sphere gallery ── */
+    (function() {
+      var images = [
+        'Imagen1fem.png',
+        'elenamarti.PNG',
+        'RevistaAtypicalportada.jpeg',
+        'imagen2fem.png',
+        'cartelcocheron.png',
+        'mocupelenacopia.png',
+        'Portadarevistatimes.jpg',
+        'progressisamindset.png',
+        'cataderm.JPG',
+        'logofinal.png',
+        'Bofu_mockup.png',
+        'vds.JPG',
+        'CLEMETESALEGUAPO.jpg',
+        'Collageanalogico.jpg',
+        'feriahabitat.JPG',
+        'imagen3fem.png',
+        'Imagen4fem.png',
+        'IMG_6345.JPG'
+      ];
+
+      var ring    = document.getElementById('sphere-ring');
+      var scene   = document.getElementById('sphere-scene');
+      if (!ring || !scene) return;
+
+      var n       = images.length;
+      var radius  = Math.min(scene.offsetWidth, scene.offsetHeight) * 0.42 || 200;
+
+      /* Distribute points on sphere using golden ratio */
+      for (var i = 0; i < n; i++) {
+        var phi   = Math.acos(1 - 2 * (i + 0.5) / n);
+        var theta = Math.PI * (1 + Math.sqrt(5)) * i;
+
+        var x = radius * Math.sin(phi) * Math.cos(theta);
+        var y = radius * Math.sin(phi) * Math.sin(theta);
+        var z = radius * Math.cos(phi);
+
+        var item = document.createElement('div');
+        item.className = 'sphere-item';
+        item.style.setProperty('--sx', x + 'px');
+        item.style.setProperty('--sy', y + 'px');
+        item.style.setProperty('--sz', z + 'px');
+        item.style.transform = 'translate3d(' + x + 'px,' + y + 'px,' + z + 'px)';
+
+        var img = document.createElement('img');
+        img.src = images[i];
+        item.appendChild(img);
+        ring.appendChild(item);
+      }
+
+      /* Auto rotate */
+      var rotX = 15, rotY = 0;
+      var dragging = false, lastX = 0, lastY = 0;
+
+      function render() {
+        ring.style.transform = 'rotateX(' + rotX + 'deg) rotateY(' + rotY + 'deg)';
+      }
+
+      var paused = false;
+
+      function autoRotate() {
+        if (!dragging && !paused) rotY += 0.3;
+        render();
+        requestAnimationFrame(autoRotate);
+      }
+      autoRotate();
+
+      scene.addEventListener('mousedown', function(e) {
+        dragging = true; lastX = e.clientX; lastY = e.clientY;
+        e.preventDefault();
+      });
+      window.addEventListener('mouseup', function() { dragging = false; });
+      window.addEventListener('mousemove', function(e) {
+        if (!dragging) return;
+        rotY += (e.clientX - lastX) * 0.4;
+        rotX -= (e.clientY - lastY) * 0.4;
+        lastX = e.clientX; lastY = e.clientY;
+        render();
+      });
+
+      /* Expose pause/highlight for project list */
+      window.spherePause = function() { paused = true; };
+      window.sphereResume = function() { paused = false; };
+      window.sphereHighlight = function(imgSrc) {
+        var items = ring.querySelectorAll('.sphere-item');
+        items.forEach(function(item) {
+          var img = item.querySelector('img');
+          var isSrc = img && img.src.includes(imgSrc);
+          item.style.transition = 'transform 0.35s ease, opacity 0.35s ease, filter 0.35s ease';
+          if (isSrc) {
+            item.style.zIndex = '10';
+            item.style.opacity = '1';
+            item.style.filter = 'brightness(1.15)';
+            var t = item.style.transform;
+            item.dataset.origTransform = t;
+            var m = t.match(/translate3d\(([^,]+),([^,]+),([^)]+)\)/);
+            if (m) {
+              item.style.transform = 'translate3d(' + m[1] + ',' + m[2] + ',' + m[3] + ') scale(1.5)';
+            }
+          } else {
+            item.style.zIndex = '';
+            item.style.opacity = '0.35';
+            item.style.filter = 'brightness(0.7)';
+            if (item.dataset.origTransform) {
+              item.style.transform = item.dataset.origTransform;
+              delete item.dataset.origTransform;
+            }
+          }
+        });
+      };
+      window.sphereClear = function() {
+        var items = ring.querySelectorAll('.sphere-item');
+        items.forEach(function(item) {
+          item.style.zIndex = '';
+          item.style.opacity = '';
+          item.style.filter = '';
+          item.style.transition = 'transform 0.35s ease, opacity 0.35s ease, filter 0.35s ease';
+          if (item.dataset.origTransform) {
+            item.style.transform = item.dataset.origTransform;
+            delete item.dataset.origTransform;
+          }
+        });
+      };
+    })();
+
+
+    var proyectoImgs = {
+      'proyecto-fem':    'Imagen1fem.png',
+      'cartel-elena':    'elenamarti.PNG',
+      'revista-atypical':'RevistaAtypicalportada.jpeg',
+      'cartel-collita':  'imagen2fem.png',
+      'señaletica-ue':   'Sen_aletica.JPG',
+      'cocheron':        'cartelcocheron.png',
+      'nobu':            'mocupelenacopia.png',
+      'portada-times':   'Portadarevistatimes.jpg',
+      'premios-steam':   'Bofu_mockup.png',
+      'cataderm':        'cataderm.JPG',
+      'club-crr':        'logofinal.png',
+      'club-emprende':   'logofinal.png',
+      'vds':             'vds.JPG',
+      'blackcrew':       'CLEMETESALEGUAPO.jpg',
+      'collage':         'Collageanalogico.jpg',
+      'habitat':         'feriahabitat.JPG',
+      'brunobozzo':      'imagen3fem.png',
+      'lavieenfleurs':   'Imagen4fem.png'
+    };
+
+    function hoverProyecto(li) {
+      var img = li.getAttribute('data-img');
+      if (window.spherePause) window.spherePause();
+      if (window.sphereHighlight) window.sphereHighlight(img);
+    }
+
+    function leaveProyecto() {
+      if (window.sphereResume) window.sphereResume();
+      if (window.sphereClear) window.sphereClear();
+    }
+
+    function showProyecto(id) {
+      showPage('proyecto-' + id.replace(/[^a-z0-9]/gi,'-'));
+    }
+
+    function closeOverlay() {
+      document.getElementById('project-overlay').classList.remove('visible');
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeOverlay();
+    });
+
+
+    /* ── Clientes ── */
+    function clientesView(mode) {
+      var list = document.getElementById('clientes-list');
+      var grid = document.getElementById('clientes-grid');
+      var tl   = document.getElementById('toggle-list');
+      var tg   = document.getElementById('toggle-grid');
+      if (mode === 'list') {
+        list.classList.remove('hidden');
+        grid.classList.remove('active');
+        tl.classList.add('active');
+        tg.classList.remove('active');
+      } else {
+        list.classList.add('hidden');
+        grid.classList.add('active');
+        tl.classList.remove('active');
+        tg.classList.add('active');
+      }
+    }
+
+    function previewCliente(imgs, blend) {
+      var container = document.getElementById('clientes-preview');
+      if (!container) return;
+      container.innerHTML = '';
+      imgs.forEach(function(src, i) {
+        var div = document.createElement('div');
+        div.className = 'clientes-preview-img';
+        var img = document.createElement('img');
+        img.src = src;
+        if (blend) img.style.mixBlendMode = "multiply";
+        div.appendChild(img);
+        container.appendChild(div);
+        setTimeout(function() { div.classList.add('visible'); }, i * 80);
+      });
+    }
+
+    function clearPreview() {
+      var container = document.getElementById('clientes-preview');
+      if (container) container.innerHTML = '';
+    }
+
+
+    /* ── Cliente logos cycle in menu ── */
+    var cliLogos = [
+      document.getElementById('cli-logo-0'),
+      document.getElementById('cli-logo-1'),
+      document.getElementById('cli-logo-2')
+    ];
+    var cliIdx = 0;
+    setInterval(function() {
+      if (!cliLogos[0]) return;
+      cliLogos[cliIdx].style.opacity = '0';
+      cliIdx = (cliIdx + 1) % cliLogos.length;
+      cliLogos[cliIdx].style.opacity = '1';
+    }, 400);
+
+
+    /* ── About me slideshow ── */
+    var abImgs = [];
+    for (var ai = 0; ai <= 5; ai++) {
+      abImgs.push(document.getElementById('abimg' + ai));
+    }
+    var abIdx = 0;
+    setInterval(function() {
+      if (!abImgs[0]) return;
+      abImgs[abIdx].classList.remove('active');
+      abIdx = (abIdx + 1) % abImgs.length;
+      abImgs[abIdx].classList.add('active');
+    }, 1500);
+
+
+    /* ── About Me scroll reveal ── */
+    var abSections = document.querySelectorAll('.aboutme-scroll-section');
+    var abObs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) {
+        if (e.isIntersecting) e.target.classList.add('in-view');
+      });
+    }, { threshold: 0.2 });
+    abSections.forEach(function(s) { abObs.observe(s); });
+
+    /* ── Metodología timeline ── */
+    var activeStepIdx = -1;
+    var totalSteps = 6;
+
+    function activateStep(idx) {
+      var steps = document.querySelectorAll('.ab-step');
+      var fill  = document.getElementById('ab-tl-fill');
+      activeStepIdx = idx;
+
+      steps.forEach(function(s, i) {
+        s.classList.remove('active', 'done');
+        if (i === idx) s.classList.add('active');
+        else if (i < idx) s.classList.add('done');
+      });
+
+      /* Fill line proportionally */
+      var pct = ((idx + 1) / totalSteps) * 100;
+      if (fill) fill.style.height = pct + '%';
+    }
+
+    /* Auto-advance on scroll within metodología */
+    var metoSection = document.getElementById('ab-meto');
+    if (metoSection) {
+      var metoObs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) {
+          if (e.isIntersecting && activeStepIdx === -1) activateStep(0);
+        });
+      }, { threshold: 0.3 });
+      metoObs.observe(metoSection);
+    }
+
+
+    /* ── About Me V2 reveal + typewriter ── */
+    var aboutV2RevealObs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          aboutV2RevealObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('#page-aboutme .reveal, #page-aboutme .reveal-left, #page-aboutme .reveal-scale').forEach(function(el) {
+      aboutV2RevealObs.observe(el);
+    });
+
+    var filoText = '"Diseñar es escuchar antes que crear."';
+    var filoEl   = document.getElementById('filo-quote');
+    var filoStarted = false;
+
+    function runFiloTypewriter() {
+      if (!filoEl) return;
+      var i = 0;
+      var cursor = '<span class="filo-cursor"></span>';
+      var iv = setInterval(function() {
+        filoEl.innerHTML = filoText.slice(0, i) + cursor;
+        i++;
+        if (i > filoText.length) clearInterval(iv);
+      }, 55);
+    }
+
+    var filoSection = document.querySelector('#page-aboutme .filo-section');
+    if (filoSection) {
+      var filoObs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) {
+          if (e.isIntersecting && !filoStarted) {
+            filoStarted = true;
+            filoObs.unobserve(e.target);
+            runFiloTypewriter();
+          }
+        });
+      }, { threshold: 0.4 });
+      filoObs.observe(filoSection);
+    }
+
+    var metoV2Section = document.querySelector('#page-aboutme .meto-section');
+    if (metoV2Section) {
+      var metoV2Obs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) {
+          if (e.isIntersecting && activeStepIdx === -1) activateStep(0);
+        });
+      }, { threshold: 0.3 });
+      metoV2Obs.observe(metoV2Section);
+    }
+
+    var aboutFooterTop = document.getElementById('about-footer-top');
+    var aboutFooterBrand = document.getElementById('about-footer-brand');
+    if (aboutFooterTop) topObs.observe(aboutFooterTop);
+    if (aboutFooterBrand) brandObs.observe(aboutFooterBrand);
+
+
+    /* ── Contact form ── */
+    var openField = null;
+    var selectedService = null;
+
+    function toggleField(name) {
+      var block = document.getElementById('block-' + name);
+      if (!block) return;
+      var isOpen = block.classList.contains('open');
+
+      ['email','service','more'].forEach(function(n) {
+        var b = document.getElementById('block-' + n);
+        if (b) b.classList.remove('open', 'active');
+      });
+
+      if (!isOpen) {
+        block.classList.add('open', 'active');
+        openField = name;
+        setTimeout(function() {
+          if (name === 'email') document.getElementById('input-email').focus();
+          if (name === 'more')  document.getElementById('input-more').focus();
+        }, 300);
+      } else {
+        openField = null;
+        markDone(name);
+      }
+    }
+
+    function markDone(name) {
+      var val = '';
+      if (name === 'email') val = document.getElementById('input-email').value;
+      if (name === 'service') val = selectedService;
+      if (name === 'more') val = document.getElementById('input-more').value;
+      var block = document.getElementById('block-' + name);
+      if (block && val && val.trim()) block.classList.add('done');
+    }
+
+    function selectService(el, value) {
+      document.querySelectorAll('.service-opt').forEach(function(o) { o.classList.remove('selected'); });
+      el.classList.add('selected');
+      selectedService = value;
+      checkSend();
+      setTimeout(function() {
+        var block = document.getElementById('block-service');
+        if (block) {
+          block.classList.remove('open', 'active');
+          block.classList.add('done');
+        }
+        openField = null;
+      }, 420);
+    }
+
+    function autoResize(el) {
+      el.style.height = 'auto';
+      el.style.height = el.scrollHeight + 'px';
+    }
+
+    function checkSend() {
+      var emailEl = document.getElementById('input-email');
+      var moreEl = document.getElementById('input-more');
+      var wrap = document.getElementById('send-wrap');
+      if (!emailEl || !moreEl || !wrap) return;
+      var email = emailEl.value.trim();
+      var more = moreEl.value.trim();
+      if (email && selectedService && more) wrap.classList.add('visible');
+      else wrap.classList.remove('visible');
+    }
+
+    function sendForm() {
+      var wrap = document.getElementById('send-wrap');
+      var sent = document.getElementById('sent-msg');
+      var toast = document.getElementById('toast');
+      if (!wrap || !sent || !toast) return;
+
+      wrap.style.opacity = '0';
+      wrap.style.pointerEvents = 'none';
+      setTimeout(function() {
+        wrap.style.display = 'none';
+        sent.style.display = 'block';
+        setTimeout(function() { sent.classList.add('visible'); }, 20);
+        setTimeout(function() {
+          toast.classList.add('show');
+          setTimeout(function() { toast.classList.remove('show'); }, 5000);
+        }, 800);
+      }, 300);
+    }
+
+    /* Observe all footer copies, including Contact */
+    document.querySelectorAll('.footer-top').forEach(function(el) { topObs.observe(el); });
+    document.querySelectorAll('.footer-brand').forEach(function(el) { brandObs.observe(el); });
+
+
+    startLoading();
+  </script>
+
+  <!-- Project overlay -->
+  <div class="project-overlay" id="project-overlay" onclick="closeOverlay()">
+    <span class="project-overlay-close">CERRAR ×</span>
+    <img id="overlay-img" src="" alt="">
+    <span class="project-overlay-name" id="overlay-name"></span>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
